@@ -4,6 +4,7 @@ from odoo import fields, models
 class LibraryLoan(models.Model):
     _name = "library.loan"
     _description = "Library Loan"
+    _inherit = ["library.archivable.mixin"]
     _order = "loan_date desc, id desc"
 
     name = fields.Char(string="Reference", required=True, index=True, copy=False)
@@ -28,4 +29,3 @@ class LibraryLoan(models.Model):
         required=True,
         tracking=True,
     )
-    active = fields.Boolean(default=True)

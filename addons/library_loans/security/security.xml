@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+
+        <record id="group_library_loan_officer" model="res.groups">
+            <field name="name">Loan Officer</field>
+            <field name="category_id" ref="library_core.module_category_library"/>
+            <field name="implied_ids" eval="[(4, ref('library_core.group_library_user'))]"/>
+            <field name="comment">Can register and update loans on top of the shared library.book catalog. Inherits the library_core reader role so no separate book grant is needed.</field>
+        </record>
+
+        <record id="rule_library_loan_officer_active" model="ir.rule">
+            <field name="name">library.loan: officers see active loans only</field>
+            <field name="model_id" ref="library_loans.model_library_loan"/>
+            <field name="domain_force">[('active', '=', True)]</field>
+            <field name="groups" eval="[(4, ref('library_loans.group_library_loan_officer'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="False"/>
+        </record>
+
+        <record id="rule_library_loan_manager_all" model="ir.rule">
+            <field name="name">library.loan: managers see every loan including archived</field>
+            <field name="model_id" ref="library_loans.model_library_loan"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+            <field name="groups" eval="[(4, ref('library_core.group_library_manager'))]"/>
+            <field name="perm_read" eval="True"/>
+            <field name="perm_write" eval="True"/>
+            <field name="perm_create" eval="True"/>
+            <field name="perm_unlink" eval="True"/>
+        </record>
+
+    </data>
+</odoo>

@@ -13,7 +13,10 @@
     "website": "https://odoo.nicedx.com/",
     "category": "Services/Library",
     "depends": ["base", "library_core"],
-    "data": [],
+    "data": [
+        "security/security.xml",
+        "security/ir.model.access.csv",
+    ],
     "installable": True,
     "application": False,
     "auto_install": False,

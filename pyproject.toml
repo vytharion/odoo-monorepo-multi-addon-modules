@@ -1,0 +1,16 @@
+[project]
+name = "odoo-monorepo-multi-addon-modules"
+version = "0.1.0"
+description = "Companion codebase for a tutorial on structuring an Odoo monorepo with multiple addon modules."
+requires-python = ">=3.10"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "pyyaml>=6.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+addopts = "-ra -q"

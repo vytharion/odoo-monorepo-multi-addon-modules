@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_library_book_tree" model="ir.ui.view">
+            <field name="name">library.book.tree</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <tree string="Books" sample="1">
+                    <field name="name"/>
+                    <field name="author_name"/>
+                    <field name="year_published"/>
+                    <field name="isbn" optional="hide"/>
+                    <field name="active" invisible="1"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_library_book_form" model="ir.ui.view">
+            <field name="name">library.book.form</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <form string="Book">
+                    <header>
+                        <button name="action_archive"
+                                type="object"
+                                string="Archive"
+                                invisible="not active"
+                                groups="library_core.group_library_manager"/>
+                        <button name="action_unarchive"
+                                type="object"
+                                string="Unarchive"
+                                invisible="active"
+                                groups="library_core.group_library_manager"/>
+                    </header>
+                    <sheet>
+                        <widget name="web_ribbon"
+                                title="Archived"
+                                bg_color="text-bg-danger"
+                                invisible="active"/>
+                        <group>
+                            <group>
+                                <field name="name"/>
+                                <field name="author_name"/>
+                                <field name="year_published"/>
+                            </group>
+                            <group>
+                                <field name="isbn"/>
+                                <field name="active"/>
+                                <field name="archive_reason" invisible="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_library_book_search" model="ir.ui.view">
+            <field name="name">library.book.search</field>
+            <field name="model">library.book</field>
+            <field name="arch" type="xml">
+                <search string="Books">
+                    <field name="name" string="Title or Author" filter_domain="['|', ('name', 'ilike', self), ('author_name', 'ilike', self)]"/>
+                    <field name="isbn"/>
+                    <filter name="filter_active"
+                            string="Active"
+                            domain="[('active', '=', True)]"/>
+                    <filter name="filter_archived"
+                            string="Archived"
+                            domain="[('active', '=', False)]"
+                            groups="library_core.group_library_manager"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_by_author"
+                                string="Author"
+                                context="{'group_by': 'author_name'}"/>
+                        <filter name="group_by_year"
+                                string="Year Published"
+                                context="{'group_by': 'year_published'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_library_book" model="ir.actions.act_window">
+            <field name="name">Books</field>
+            <field name="res_model">library.book</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_library_book_search"/>
+            <field name="context">{'search_default_filter_active': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Add the first book to the shared library catalog.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_library_root"
+                  name="Library"
+                  sequence="65"
+                  web_icon="library_core,static/description/icon.png"
+                  groups="library_core.group_library_user"/>
+
+        <menuitem id="menu_library_catalog"
+                  name="Catalog"
+                  parent="library_core.menu_library_root"
+                  sequence="10"/>
+
+        <menuitem id="menu_library_book"
+                  name="Books"
+                  parent="library_core.menu_library_catalog"
+                  action="action_library_book"
+                  sequence="10"/>
+
+    </data>
+</odoo>

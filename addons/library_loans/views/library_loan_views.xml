@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+
+        <record id="view_library_loan_tree" model="ir.ui.view">
+            <field name="name">library.loan.tree</field>
+            <field name="model">library.loan</field>
+            <field name="arch" type="xml">
+                <tree string="Loans"
+                      sample="1"
+                      decoration-info="state == 'draft'"
+                      decoration-success="state == 'returned'"
+                      decoration-warning="state == 'borrowed'">
+                    <field name="name"/>
+                    <field name="book_id"/>
+                    <field name="borrower_name"/>
+                    <field name="loan_date"/>
+                    <field name="return_date"/>
+                    <field name="state"/>
+                    <field name="active" invisible="1"/>
+                </tree>
+            </field>
+        </record>
+
+        <record id="view_library_loan_form" model="ir.ui.view">
+            <field name="name">library.loan.form</field>
+            <field name="model">library.loan</field>
+            <field name="arch" type="xml">
+                <form string="Loan">
+                    <header>
+                        <field name="state" widget="statusbar" statusbar_visible="draft,borrowed,returned"/>
+                        <button name="action_archive"
+                                type="object"
+                                string="Archive"
+                                invisible="not active"
+                                groups="library_core.group_library_manager"/>
+                        <button name="action_unarchive"
+                                type="object"
+                                string="Unarchive"
+                                invisible="active"
+                                groups="library_core.group_library_manager"/>
+                    </header>
+                    <sheet>
+                        <widget name="web_ribbon"
+                                title="Archived"
+                                bg_color="text-bg-danger"
+                                invisible="active"/>
+                        <div class="oe_title">
+                            <h1><field name="name" placeholder="LOAN/2026/0001"/></h1>
+                        </div>
+                        <group>
+                            <group>
+                                <field name="book_id"/>
+                                <field name="borrower_name"/>
+                            </group>
+                            <group>
+                                <field name="loan_date"/>
+                                <field name="return_date"/>
+                                <field name="active" invisible="1"/>
+                                <field name="archive_reason" invisible="active"/>
+                            </group>
+                        </group>
+                    </sheet>
+                </form>
+            </field>
+        </record>
+
+        <record id="view_library_loan_search" model="ir.ui.view">
+            <field name="name">library.loan.search</field>
+            <field name="model">library.loan</field>
+            <field name="arch" type="xml">
+                <search string="Loans">
+                    <field name="name"/>
+                    <field name="book_id"/>
+                    <field name="borrower_name"/>
+                    <filter name="filter_draft" string="Draft" domain="[('state', '=', 'draft')]"/>
+                    <filter name="filter_borrowed" string="Borrowed" domain="[('state', '=', 'borrowed')]"/>
+                    <filter name="filter_returned" string="Returned" domain="[('state', '=', 'returned')]"/>
+                    <separator/>
+                    <filter name="filter_active"
+                            string="Active"
+                            domain="[('active', '=', True)]"/>
+                    <filter name="filter_archived"
+                            string="Archived"
+                            domain="[('active', '=', False)]"
+                            groups="library_core.group_library_manager"/>
+                    <group expand="0" string="Group By">
+                        <filter name="group_by_book"
+                                string="Book"
+                                context="{'group_by': 'book_id'}"/>
+                        <filter name="group_by_state"
+                                string="Status"
+                                context="{'group_by': 'state'}"/>
+                    </group>
+                </search>
+            </field>
+        </record>
+
+        <record id="action_library_loan" model="ir.actions.act_window">
+            <field name="name">Loans</field>
+            <field name="res_model">library.loan</field>
+            <field name="view_mode">tree,form</field>
+            <field name="search_view_id" ref="view_library_loan_search"/>
+            <field name="context">{'search_default_filter_active': 1}</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    Register a loan and track it through the draft → borrowed → returned lifecycle.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_library_loans_section"
+                  name="Loans"
+                  parent="library_core.menu_library_root"
+                  sequence="20"
+                  groups="library_loans.group_library_loan_officer"/>
+
+        <menuitem id="menu_library_loan"
+                  name="All Loans"
+                  parent="library_loans.menu_library_loans_section"
+                  action="action_library_loan"
+                  sequence="10"/>
+
+    </data>
+</odoo>

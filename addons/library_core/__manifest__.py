@@ -14,6 +14,7 @@
     "data": [
         "security/security.xml",
         "security/ir.model.access.csv",
+        "views/library_book_views.xml",
     ],
     "installable": True,
     "application": False,
